@@ -22,7 +22,6 @@ from pathlib import Path
 
 from telegram import Document, Message, Update
 from telegram.ext import (
-    Application,
     CommandHandler,
     ContextTypes,
     MessageHandler,
@@ -30,6 +29,9 @@ from telegram.ext import (
 )
 
 from config import settings
+
+
+from app.bot_tg.application import application as app
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -345,14 +347,6 @@ def check_uv_details():
 def main() -> None:
 
     check_uv_details()
-
-    app = (
-        Application.builder()
-        .token(settings.bot_token.get_secret_value())
-        .read_timeout(60)
-        .write_timeout(60)
-        .build()
-    )
 
     allowed_users = filters.User(
         user_id=settings.allowed_user_ids

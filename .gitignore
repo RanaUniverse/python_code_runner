@@ -13,3 +13,7 @@ wheels/
 # Below is where all the uv things are kept and later
 # user thigns will be extracted here
 workspace
+
+# here all the log file and like this for the whole applicaion 
+# will be stays
+data
