@@ -102,7 +102,6 @@ async def run_pipeline(job: Job, msg: Message, doc: Document) -> None:
             f"<b>Last PID:</b> <code>{job.last_pid}</code>\n"
             f"<b>Exit code:</b> <code>{code}</code>\n"
             f"<b>Duration:</b> {time.monotonic() - job.started:.1f}s\n"
-            f"<b>Started:</b> {job.started_utc}\n"
             f"<b>Started:</b> {job.started_indian}\n"
             f"<b>Project dir:</b> <code>{esc(str(project.relative_to(workdir)))}</code>\n"
             f"<b>Command:</b> <code>{esc(ran_command)}</code>\n"

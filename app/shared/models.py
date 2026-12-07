@@ -22,11 +22,6 @@ class Job:
     job_id: str
     user_id: int
     started: float = field(default_factory=time.monotonic)
-    started_utc: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).strftime(
-            "%Y-%m-%d %H:%M:%S UTC"
-        )
-    )
     started_indian: str = field(
         default_factory=lambda: datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S %Z")
     )

@@ -1,0 +1,28 @@
+# Thsi will defines how the toml will looks like
+
+# here will the list of commands which need to be run
+# in the cloud for testing purpose
+setup = "uv sync"
+
+# Main Python application
+[[commands]]
+id = "main"
+label = "🐍 Run Main"
+run = "uv run main.py"
+description = "Run the main Python application"
+
+# Server
+[[commands]]
+id = "server"
+label = "🚀 Start Server"
+run = "uv run server.py"
+description = "Start the development server"
+
+# Minimal command (no label or description)
+[[commands]]
+id = "test"
+run = "uv run pytest"
+
+[[commands]]
+id = "test2"
+run = "uv run pytest full"
