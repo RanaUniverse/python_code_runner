@@ -1,0 +1,34 @@
+"""
+app/bot_tg/models.py
+
+Here i will keep the models to easy use
+"""
+
+import asyncio
+import time
+
+from dataclasses import dataclass
+from dataclasses import field
+
+from datetime import datetime, timezone
+
+
+@dataclass
+class Job:
+    job_id: str
+    user_id: int
+    started: float = field(default_factory=time.monotonic)
+    started_utc: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).strftime(
+            "%Y-%m-%d %H:%M:%S UTC"
+        )
+    )
+    step: str = "starting"
+    proc: asyncio.subprocess.Process | None = None
+    last_pid: int | None = None
+    cancelled: bool = False
+    timed_out: bool = False
+    log_bytes: int = 0
+
+
+jobs: dict[int, Job] = {}

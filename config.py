@@ -65,7 +65,7 @@ class Settings(BaseSettings):
     max_files_in_zip: int = Field(5000, gt=0)
     max_log_mb: int = Field(10, gt=0)  # log file cap (disk protection)
     tail_chars: int = Field(2500, gt=0)  # how much output goes in the chat message
-    cleanup_after_run: bool = True  # delete job folder (.venv can be big)
+    cleanup_after_run: bool = False  # delete job folder (.venv can be big)
     bot_startup_notify_enabled: bool = True
     bot_admin_chat_id: int = 111222333
 
