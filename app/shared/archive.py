@@ -6,6 +6,7 @@ Here i will do zip unzip like things
 
 from pathlib import Path
 import stat
+import tomllib
 import zipfile
 
 
@@ -50,3 +51,14 @@ def find_project_root(src: Path) -> Path:
     if len(entries) == 1 and entries[0].is_dir() and (entries[0] / "main.py").is_file():
         return entries[0]  # zip made as "myproject/..." (one top folder)
     raise ValueError("main.py not found at the zip root (or in a single top folder).")
+
+
+
+
+def read_dependencies(project: Path) -> list[str]:
+    """Return the dependency strings from pyproject.toml, or [] if unreadable."""
+    try:
+        data = tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return []
+    return list(data.get("project", {}).get("dependencies", []))

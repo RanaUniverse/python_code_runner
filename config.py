@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     )
 
     workspace_dir: Path = Path("workspace")
+
     run_command: str = "uv run main.py"  # fixed command for now
     run_timeout_seconds: int = Field(600, gt=0)
 

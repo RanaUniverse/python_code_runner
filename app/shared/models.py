@@ -10,7 +10,11 @@ import time
 from dataclasses import dataclass
 from dataclasses import field
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+
+#
+
+IST = timezone(timedelta(hours=5, minutes=30), name="Indian Time IST")
 
 
 @dataclass
@@ -22,6 +26,9 @@ class Job:
         default_factory=lambda: datetime.now(timezone.utc).strftime(
             "%Y-%m-%d %H:%M:%S UTC"
         )
+    )
+    started_indian: str = field(
+        default_factory=lambda: datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S %Z")
     )
     step: str = "starting"
     proc: asyncio.subprocess.Process | None = None

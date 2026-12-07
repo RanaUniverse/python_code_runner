@@ -12,6 +12,7 @@ import signal
 import shlex
 
 from contextlib import suppress
+import sys
 
 
 from telegram import Message
@@ -27,12 +28,24 @@ WORKSPACE = settings.workspace_dir.resolve()
 RUNNER_HOME = WORKSPACE / ".home"
 
 
+def _clean_path() -> str:
+    """PATH without the bot's own venv, so jobs can't pick up the bot's Python."""
+    venv_bin = Path(sys.prefix) / "bin"
+    parts = [
+        p
+        for p in os.environ["PATH"].split(os.pathsep)
+        if Path(p).resolve() != venv_bin.resolve()
+    ]
+    return os.pathsep.join(parts)
+
+
 def build_env() -> dict[str, str]:
     """
     Minimal environment: the job must NOT see BOT_TOKEN or other secrets.
     """
     return {
-        "PATH": os.environ["PATH"],
+        # "PATH": os.environ["PATH"],
+        "PATH": _clean_path(),
         "HOME": str(RUNNER_HOME),
         "UV_CACHE_DIR": str(RUNNER_HOME / ".cache" / "uv"),
         "LANG": "C.UTF-8",
