@@ -20,6 +20,7 @@ from config import settings
 
 from app.bot_tg.application import application as app
 from app.bot_tg.command_handlers import start_cmd, status_cmd, kill_cmd
+from app.bot_tg.handlers import list_dirs_cmd, delete_dir_cmd
 from app.bot_tg.handlers import on_document
 
 logging.basicConfig(
@@ -67,6 +68,8 @@ def main() -> None:
     app.add_handler(CommandHandler("status", status_cmd, filters=allowed_users))
     app.add_handler(CommandHandler("kill", kill_cmd, filters=allowed_users))
     app.add_handler(MessageHandler(allowed_users & filters.Document.ALL, on_document))
+    app.add_handler(CommandHandler("list_dirs", list_dirs_cmd, filters=allowed_users))
+    app.add_handler(CommandHandler("delete_dir", delete_dir_cmd, filters=allowed_users))
 
     log.info("Bot started.")
     app.run_polling(allowed_updates=Update.ALL_TYPES)

@@ -4,6 +4,7 @@ app/bot_tg/handlers.py
 Here i will keep the handlers
 """
 
+import asyncio
 import uuid
 
 from telegram import Update
@@ -15,6 +16,7 @@ from app.shared.models import jobs, Job
 from app.shared.utils import MB
 from app.shared.logger_related import RanaLogger
 from app.shared.pipeline import run_pipeline
+from app.shared import storage
 
 
 async def on_document(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -48,3 +50,44 @@ async def on_document(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     jobs[user.id] = job  # reserve the slot BEFORE any await (no race)
     # don't await the job here, or the bot freezes and /kill can't arrive
     context.application.create_task(run_pipeline(job, message, doc), update=update)
+
+
+async def list_dirs_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    chat = update.effective_chat
+    user = update.effective_user
+    if not message or not chat or not user:
+        RanaLogger.warning(
+            "msg,chat,user must present in call song link from message",
+        )
+        return
+
+    dirs = await asyncio.to_thread(storage.list_job_dirs)
+    if not dirs:
+        await message.reply_text("📭 Workspace is empty.")
+        return
+
+    running = storage.running_job_ids()
+    lines = []
+    for d in dirs:
+        size = await asyncio.to_thread(storage.dir_size, d)
+        tag = " 🔄 running" if d.name in running else ""
+        lines.append(f"<code>{d.name}</code>  {size / 1024:.0f} KB{tag}")
+    await message.reply_html("\n".join(lines))
+
+
+async def delete_dir_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    chat = update.effective_chat
+    user = update.effective_user
+    if not message or not chat or not user:
+        RanaLogger.warning(
+            "msg,chat,user must present in call song link from message",
+        )
+        return
+
+    if not context.args:
+        await message.reply_text("Usage: /delete_dir <job_id>")
+        return
+    msg = await asyncio.to_thread(storage.delete_job_dir, context.args[0])
+    await message.reply_html(msg)
