@@ -28,7 +28,7 @@ def dir_size(path: Path) -> int:
 
 
 def running_job_ids() -> set[str]:
-    return {j.job_id for j in jobs.values()}
+    return set(jobs)
 
 
 def delete_job_dir(job_id: str) -> str:

@@ -33,4 +33,11 @@ class Job:
     log_bytes: int = 0
 
 
-jobs: dict[int, Job] = {}
+jobs: dict[str, Job] = {}
+
+
+def jobs_of(user_id: int) -> list[Job]:
+    """
+    This will return all the Job for a user
+    """
+    return [j for j in jobs.values() if j.user_id == user_id]
