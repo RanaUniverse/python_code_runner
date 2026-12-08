@@ -69,6 +69,9 @@ async def on_document(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     ]
 
     if ext == ".zip":
+        # i thnk this block will not executes as this will done by
+        # another handler there, so i think so
+        RanaLogger.warning("Why zip comes in documetns")
         limit = settings.max_zip_mb
         too_big = (doc.file_size or 0) > limit * MB
         if too_big:
@@ -78,7 +81,10 @@ async def on_document(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     else:
         lines += ["", "💡 Send a <code>.zip</code> if you want me to run the pipeline."]
 
-    await message.reply_html("\n".join(lines))
+    await message.reply_text(
+        "\n".join(lines),
+        do_quote=True,
+    )
 
 
 async def on_zip_file(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

@@ -22,7 +22,8 @@ from app.shared.runner import kill_group
 
 
 SHOW_SIZE_USAGE = (
-    "Usage: /show_size <bytes>\n" "Example: /show_size 5242880  ->  5.00 MB"
+    "<b>Usage</b>: <code>/show_size &lt;bytes&gt;</code>\n"
+    "Example: <code>/show_size 5242880</code>  -> 5.00 MB"
 )
 
 

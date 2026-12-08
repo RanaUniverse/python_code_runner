@@ -16,7 +16,10 @@ from config import settings
 
 MB = 1024 * 1024
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
-esc = html.escape
+
+
+def esc(text: object) -> str:
+    return html.escape(str(text))
 
 
 def human_size(num: int | None) -> str:
