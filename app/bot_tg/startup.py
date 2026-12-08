@@ -42,10 +42,10 @@ async def notify_admin_on_startup(
         f"<b>Local mode:</b> {local_mode}\n"
         "<b>Polling:</b> About to start\n"
     )
-    if settings.bot_startup_notify_enabled and settings.bot_admin_chat_id:
+    if settings.bot_startup_notify_enabled and settings.bot_owner_user_id:
         RanaLogger.info(message)
         await application.bot.send_message(  # type: ignore #TODO
-            chat_id=settings.bot_admin_chat_id,
+            chat_id=settings.bot_owner_user_id,
             text=message,
         )
     else:

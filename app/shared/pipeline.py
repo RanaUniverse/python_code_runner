@@ -15,7 +15,7 @@ from pathlib import Path
 from telegram import Document, Message
 
 from config import settings
-from app.shared.models import Job, jobs
+from app.shared.models import Job, job_registry
 from app.shared.utils import esc, read_tail, tail_html
 from app.shared.archive import safe_extract, find_project_root, read_dependencies
 from app.shared.runner import run_step
@@ -33,6 +33,11 @@ async def run_pipeline(
     msg: Message,
     doc: Document,
 ) -> None:
+    """
+    I want this will first unzip this and then show the user what command he want to run
+    rather it will not run the command by itself first it should ask confirmation from user
+    in next step as i thikn?
+    """
     workdir = WORKSPACE / job.job_id
     log_path = workdir / "run.log"
     project: Path | None = None
@@ -129,6 +134,6 @@ async def run_pipeline(
         await msg.reply_text("💥 Internal error. Check the bot logs.")
 
     finally:
-        jobs.pop(job.user_id, None)
+        job_registry.remove(job.job_id)
         if settings.cleanup_after_run:
             await asyncio.to_thread(shutil.rmtree, workdir, True)

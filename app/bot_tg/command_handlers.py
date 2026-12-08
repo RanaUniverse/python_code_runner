@@ -14,7 +14,7 @@ from telegram.ext import ContextTypes
 from app.shared.logger_related import RanaLogger
 from app.shared.utils import esc, human_size
 from config import settings
-from app.shared.models import jobs_of
+from app.shared.models import job_registry
 
 from app.shared.runner import kill_group
 
@@ -81,7 +81,7 @@ async def status_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         )
         return
 
-    user_jobs = jobs_of(user.id)
+    user_jobs = job_registry.of_user(user.id)
     if not user_jobs:
         await message.reply_text("😴 No job running.")
         return
@@ -102,7 +102,7 @@ async def kill_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not message or not user:
         return
 
-    user_jobs = jobs_of(user.id)
+    user_jobs = job_registry.of_user(user.id)
     if not user_jobs:
         await message.reply_text("😴 No job running.")
         return
