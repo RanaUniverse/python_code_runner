@@ -22,17 +22,21 @@ def safe_extract(
 ) -> None:
     """
     Extract with zip-slip, symlink, and size checks.
+    Raises: ValueError if any problem
     """
 
     dest.mkdir(parents=True, exist_ok=True)
     dest = dest.resolve()
     with zipfile.ZipFile(zip_path) as zf:
         infos = zf.infolist()
+
         if len(infos) > settings.max_files_in_zip:
             raise ValueError("Zip has too many files.")
 
         if sum(i.file_size for i in infos) > settings.max_unzipped_mb * MB:
-            raise ValueError("Zip is too big when unzipped.")
+            raise ValueError(
+                f"Zip is too big when unzipped, crossed the {settings.max_unzipped_mb} MB."
+            )
 
         for info in infos:
             if stat.S_ISLNK(info.external_attr >> 16):
@@ -53,10 +57,10 @@ def find_project_root(src: Path) -> Path:
     raise ValueError("main.py not found at the zip root (or in a single top folder).")
 
 
-
-
 def read_dependencies(project: Path) -> list[str]:
-    """Return the dependency strings from pyproject.toml, or [] if unreadable."""
+    """
+    Return the dependency strings from pyproject.toml, or [] if unreadable.
+    """
     try:
         data = tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError):

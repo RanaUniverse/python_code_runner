@@ -60,7 +60,7 @@ class Settings(BaseSettings):
     run_timeout_seconds: int = Field(600, gt=0)
 
     max_zip_mb: int = Field(
-        20, gt=0, le=20
+        19, gt=0, le=20
     )  # cloud Bot API: bots can download max 20 MB
     max_unzipped_mb: int = Field(200, gt=0)
     max_files_in_zip: int = Field(5000, gt=0)

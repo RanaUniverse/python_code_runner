@@ -5,6 +5,8 @@ Here i will keep the handlers
 """
 
 import asyncio
+import html
+from pathlib import Path
 import uuid
 
 from telegram import Update
@@ -13,13 +15,73 @@ from telegram.ext import ContextTypes
 
 from config import settings
 from app.shared.models import jobs, Job, jobs_of
-from app.shared.utils import MB
+from app.shared.utils import MB, human_size
 from app.shared.logger_related import RanaLogger
 from app.shared.pipeline import run_pipeline
 from app.shared import storage
 
+#
+
+FILE_EMOJI = {
+    ".zip": "🗜️",
+    ".pdf": "📕",
+    ".txt": "📝",
+    ".md": "📝",
+    ".py": "🐍",
+    ".json": "🧾",
+    ".csv": "📊",
+    ".xlsx": "📊",
+    ".png": "🖼️",
+    ".jpg": "🖼️",
+    ".jpeg": "🖼️",
+    ".mp3": "🎵",
+    ".mp4": "🎬",
+}
+
 
 async def on_document(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    chat = update.effective_chat
+    user = update.effective_user
+    if not message or not chat or not user:
+        RanaLogger.warning(
+            "msg,chat,user must present in call song link from message",
+        )
+        return
+
+    doc = message.document
+    if not doc:
+        RanaLogger.warning(
+            "This fun run when document is present so it should not happens"
+        )
+        return None
+
+    name = doc.file_name or "unnamed"
+    ext = Path(name).suffix.lower()
+    emoji = FILE_EMOJI.get(ext, "📄")
+
+    lines = [
+        f"{emoji} <b>{html.escape(name)}</b>",
+        "",
+        f"📦 <b>Size:</b> {human_size(doc.file_size)}",
+        f"🏷️ <b>Type:</b> <code>{html.escape(doc.mime_type or 'unknown')}</code>",
+        f"🆔 <b>ID:</b> <code>{doc.file_unique_id}</code>",
+    ]
+
+    if ext == ".zip":
+        limit = settings.max_zip_mb
+        too_big = (doc.file_size or 0) > limit * MB
+        if too_big:
+            lines += ["", f"🚫 Too big for the pipeline (max {limit} MB)."]
+        else:
+            lines += ["", "✅ Looks like a valid zip, I can process this one!"]
+    else:
+        lines += ["", "💡 Send a <code>.zip</code> if you want me to run the pipeline."]
+
+    await message.reply_html("\n".join(lines))
+
+
+async def on_zip_file(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.effective_message
     chat = update.effective_chat
     user = update.effective_user

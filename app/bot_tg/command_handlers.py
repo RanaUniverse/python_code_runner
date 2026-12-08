@@ -12,13 +12,42 @@ from telegram.ext import ContextTypes
 
 
 from app.shared.logger_related import RanaLogger
-from app.shared.utils import esc
+from app.shared.utils import esc, human_size
 from config import settings
 from app.shared.models import jobs_of
 
 from app.shared.runner import kill_group
 
 #
+
+
+SHOW_SIZE_USAGE = (
+    "Usage: /show_size <bytes>\n" "Example: /show_size 5242880  ->  5.00 MB"
+)
+
+
+async def show_size_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    if not message:
+        return
+
+    if not context.args:
+        await message.reply_text(SHOW_SIZE_USAGE)
+        return
+
+    try:
+        num = int(context.args[0])
+    except ValueError:
+        await message.reply_text(
+            f"'{context.args[0]}' is not a number.\n\n{SHOW_SIZE_USAGE}"
+        )
+        return
+
+    if num <= 0:
+        await message.reply_text(SHOW_SIZE_USAGE)
+        return
+
+    await message.reply_text(f"{num} bytes = {human_size(num)}")
 
 
 async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

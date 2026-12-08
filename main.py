@@ -19,9 +19,9 @@ from config import settings
 
 
 from app.bot_tg.application import application as app
-from app.bot_tg.command_handlers import start_cmd, status_cmd, kill_cmd
+from app.bot_tg.command_handlers import start_cmd, status_cmd, kill_cmd, show_size_cmd
 from app.bot_tg.handlers import list_dirs_cmd, delete_dir_cmd
-from app.bot_tg.handlers import on_document
+from app.bot_tg.handlers import on_document, on_zip_file
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -65,11 +65,13 @@ def main() -> None:
         )
     )
 
+    app.add_handler(MessageHandler(allowed_users & filters.Document.ZIP, on_zip_file))
+    app.add_handler(MessageHandler(allowed_users & filters.Document.ALL, on_document))
     app.add_handler(CommandHandler("status", status_cmd, filters=allowed_users))
     app.add_handler(CommandHandler("kill", kill_cmd, filters=allowed_users))
-    app.add_handler(MessageHandler(allowed_users & filters.Document.ALL, on_document))
     app.add_handler(CommandHandler("list_dirs", list_dirs_cmd, filters=allowed_users))
     app.add_handler(CommandHandler("delete_dir", delete_dir_cmd, filters=allowed_users))
+    app.add_handler(CommandHandler("show_size", show_size_cmd))
 
     log.info("Bot started.")
     app.run_polling(allowed_updates=Update.ALL_TYPES)

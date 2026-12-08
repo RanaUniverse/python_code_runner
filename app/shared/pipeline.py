@@ -28,7 +28,11 @@ log = logging.getLogger(__name__)
 WORKSPACE = settings.workspace_dir.resolve()
 
 
-async def run_pipeline(job: Job, msg: Message, doc: Document) -> None:
+async def run_pipeline(
+    job: Job,
+    msg: Message,
+    doc: Document,
+) -> None:
     workdir = WORKSPACE / job.job_id
     log_path = workdir / "run.log"
     project: Path | None = None
