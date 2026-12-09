@@ -167,7 +167,7 @@ async def delete_dir_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         return
 
     if not context.args:
-        await message.reply_text("Usage: /delete_dir <job_id>")
+        await message.reply_text(html.escape("Usage: /delete_dir <job_id>"))
         return
     msg = await asyncio.to_thread(storage.delete_job_dir, context.args[0])
     await message.reply_html(msg)

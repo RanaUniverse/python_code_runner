@@ -4,33 +4,18 @@ app/bot_tg/handlers_jobs.py
 Here it will have the ideas of how to handle jobs related commands form admin
 """
 
-import functools
 import html
 
 from telegram import Update
 from telegram.ext import ContextTypes
+from telegram import Message
+
 
 from config import settings
 from app.shared.models import Job, job_registry
+from app.bot_tg.access import admin_only
 
 #
-
-
-def admin_only(func):
-    """Run the handler only for admins; everyone else gets a short refusal."""
-
-    @functools.wraps(func)
-    async def wrapper(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        user = update.effective_user
-        message = update.effective_message
-        if not user or not message:
-            return
-        if user.id not in settings.bot_admin_user_ids:
-            await message.reply_text("⛔ Not allowed.")
-            return
-        return await func(update, context)
-
-    return wrapper
 
 
 def _format_job(job: Job, show_user: bool = True) -> str:
@@ -52,7 +37,7 @@ def _format_job(job: Job, show_user: bool = True) -> str:
     return "\n".join(lines)
 
 
-async def _reply_in_chunks(message, header: str, blocks: list[str]) -> None:
+async def _reply_in_chunks(message: Message, header: str, blocks: list[str]) -> None:
     """Telegram caps messages at 4096 chars, so split long lists."""
     chunk = header
     for block in blocks:
@@ -69,6 +54,8 @@ async def all_global_jobs_cmd(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> None:
     message = update.effective_message
+    if not message:
+        return
     jobs = job_registry.all()
     if not jobs:
         await message.reply_text("📭 No jobs running right now.")
@@ -83,6 +70,8 @@ async def all_global_jobs_cmd(
 @admin_only
 async def jobs_of_user_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.effective_message
+    if not message:
+        return
 
     if not context.args:
         await message.reply_text("Usage: /jobs_of_user &lt;user_id&gt;")
